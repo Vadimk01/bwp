@@ -1,0 +1,15 @@
+data/.gitkeep
+data/data_for_preprocessing/.gitkeep
+data/group_datasets/.gitkeep
+data/group_datasets_repaired/.gitkeep
+
+trained_models/.gitkeep
+trained_models/group_level/.gitkeep
+trained_models/group_level/lightgbm/.gitkeep
+
+trained_models/disease_level/.gitkeep
+trained_models/disease_level/random_forest/.gitkeep
+trained_models/disease_level/xgboost/.gitkeep
+trained_models/disease_level/mlp/.gitkeep
+trained_models/disease_level/lightgbm/.gitkeep
+trained_models/disease_level/tabnet/.gitkeep

@@ -1,0 +1,116 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE / Editor
+.vscode/
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / caches
+logs/
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Data
+data/*
+!data/.gitkeep
+!data/README.md
+!data/data_for_preprocessing/
+!data/group_datasets/
+!data/group_datasets_repaired/
+
+data/data_for_preprocessing/*
+!data/data_for_preprocessing/.gitkeep
+!data/data_for_preprocessing/unique_diseases_with_groups.csv
+!data/data_for_preprocessing/preprocessing.ipynb
+
+data/group_datasets/*
+!data/group_datasets/.gitkeep
+
+data/group_datasets_repaired/*
+!data/group_datasets_repaired/.gitkeep
+
+# Prepared datasets in root data/
+data/Disease_and_symptoms_with_groups.csv
+data/group_datasets_summary.csv
+
+# Trained models
+trained_models/*
+!trained_models/.gitkeep
+!trained_models/group_level/
+!trained_models/disease_level/
+
+trained_models/group_level/*
+!trained_models/group_level/.gitkeep
+!trained_models/group_level/lightgbm/
+
+trained_models/group_level/lightgbm/*
+!trained_models/group_level/lightgbm/.gitkeep
+
+trained_models/disease_level/*
+!trained_models/disease_level/.gitkeep
+!trained_models/disease_level/random_forest/
+!trained_models/disease_level/xgboost/
+!trained_models/disease_level/mlp/
+!trained_models/disease_level/lightgbm/
+!trained_models/disease_level/tabnet/
+
+trained_models/disease_level/random_forest/*
+!trained_models/disease_level/random_forest/.gitkeep
+
+trained_models/disease_level/xgboost/*
+!trained_models/disease_level/xgboost/.gitkeep
+
+trained_models/disease_level/mlp/*
+!trained_models/disease_level/mlp/.gitkeep
+
+trained_models/disease_level/lightgbm/*
+!trained_models/disease_level/lightgbm/.gitkeep
+
+trained_models/disease_level/tabnet/*
+!trained_models/disease_level/tabnet/.gitkeep
+
+
+# Results
+results/*
+!results/.gitkeep
+
+# local models
+models/
+trained_models/
+
+# prepared data
+data/Disease_and_symptoms_with_groups.csv
+data/group_datasets_summary.csv
+
+models/
+trained_models/
+data/Disease_and_symptoms_with_groups.csv
+data/group_datasets/
+data/group_datasets_repaired/
+results/
+.idea/
+.venv/

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Медична система підтримки рішень</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="page">
+    <h1>🩺 Медична система підтримки рішень</h1>
+
+    <form method="post" class="predict-form">
+        <label><b>Опишіть симптоми пацієнта:</b></label><br><br>
+        <textarea name="symptoms_text">{{ symptoms_text }}</textarea><br>
+        <button type="submit">Аналізувати</button>
+    </form>
+
+    {% if error %}
+    <div class="error">
+        ❌ Помилка: {{ error }}
+    </div>
+    {% endif %}
+
+    {% if result %}
+    <div class="result-grid">
+        <div class="result main-result">
+            <div class="section-title">Основна група захворювань</div>
+            <div class="main-group">
+                {{ result.group }}
+                <span class="probability">({{ "%.2f"|format(result.group_probability * 100) }}%)</span>
+            </div>
+
+            <div class="section-title">Топ-3 можливі захворювання</div>
+            <ul class="prediction-list">
+                {% for item in result.top_3 %}
+                <li>
+                    <span>{{ item.disease }}</span>
+                    <span class="probability">{{ "%.2f"|format(item.probability * 100) }}%</span>
+                </li>
+                {% endfor %}
+            </ul>
+
+            <div class="warning">⚠️ Результат не є медичним діагнозом.</div>
+        </div>
+
+        <div class="result side-result">
+            <div class="section-title">Топ-3 групи захворювань</div>
+
+            <div class="groups-cards">
+                {% for group_item in result.top_groups %}
+                <div class="group-card">
+                    <div class="group-card-title">
+                        {{ loop.index }}. {{ group_item.group }}
+                        <span class="probability">({{ "%.2f"|format(group_item.probability * 100) }}%)</span>
+                    </div>
+
+                    <ul class="prediction-list compact">
+                        {% for disease in group_item.top_3 %}
+                        <li>
+                            <span>{{ disease.disease }}</span>
+                            <span class="probability">{{ "%.2f"|format(disease.probability * 100) }}%</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
