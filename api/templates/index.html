@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Медична система підтримки рішень</title>
+    <!-- version: disease-probabilities-final-2 -->
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -10,10 +11,23 @@
 <div class="page">
     <h1>🩺 Медична система підтримки рішень</h1>
 
+    <div class="clinical-warning">
+        ⚠️ Система виконує попередній інформаційний прогноз за симптомами. Результат не є клінічним діагнозом і не замінює консультацію лікаря.
+    </div>
+
     <form method="post" class="predict-form">
         <label><b>Опишіть симптоми пацієнта:</b></label><br><br>
-        <textarea name="symptoms_text">{{ symptoms_text }}</textarea><br>
-        <button type="submit">Аналізувати</button>
+        <textarea id="symptomsText" name="symptoms_text">{{ symptoms_text }}</textarea>
+
+        <div class="symptom-helper">
+            <div class="section-title">Найпоширеніші симптоми</div>
+            <div id="symptomButtons" class="symptom-buttons"></div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">Аналізувати</button>
+            <button type="button" class="secondary-button" onclick="clearPage()">Очистити</button>
+        </div>
     </form>
 
     {% if error %}
@@ -31,7 +45,16 @@
                 <span class="probability">({{ "%.2f"|format(result.group_probability * 100) }}%)</span>
             </div>
 
-            <div class="section-title">Топ-3 можливі захворювання</div>
+            <div class="model-info">
+                <b>Модель першого рівня:</b> {{ result.group_model }} / {{ result.group_model_mode }}<br>
+                Accuracy: {{ "%.4f"|format(result.group_model_metrics.accuracy) }},
+                Precision macro: {{ "%.4f"|format(result.group_model_metrics.precision_macro) }},
+                Recall macro: {{ "%.4f"|format(result.group_model_metrics.recall_macro) }},
+                F1 macro: {{ "%.4f"|format(result.group_model_metrics.f1_macro) }}
+            </div>
+
+            <div class="section-title">Топ-3 можливі захворювання з ймовірностями</div>
+            <div class="list-header"><span>Захворювання</span><span>Ймовірність</span></div>
             <ul class="prediction-list">
                 {% for item in result.top_3 %}
                 <li>
@@ -41,11 +64,11 @@
                 {% endfor %}
             </ul>
 
-            <div class="warning">⚠️ Результат не є медичним діагнозом.</div>
+            <div class="warning">⚠️ {{ result.disclaimer }}</div>
         </div>
 
         <div class="result side-result">
-            <div class="section-title">Топ-3 групи захворювань</div>
+            <div class="section-title">Топ-3 групи захворювань і ймовірні захворювання</div>
 
             <div class="groups-cards">
                 {% for group_item in result.top_groups %}
@@ -55,11 +78,22 @@
                         <span class="probability">({{ "%.2f"|format(group_item.probability * 100) }}%)</span>
                     </div>
 
-                    <ul class="prediction-list compact">
+                    <div class="model-info compact-info">
+                        <b>Disease-level модель:</b> {{ group_item.disease_model }} / {{ group_item.disease_model_mode }}<br>
+                        Accuracy: {{ "%.4f"|format(group_item.disease_model_metrics.accuracy) }},
+                        F1 macro: {{ "%.4f"|format(group_item.disease_model_metrics.f1_macro) }}
+                    </div>
+
+                    <div class="list-header compact-header"><span>Захворювання</span><span>Ймовірність</span></div>
+                    <ul class="prediction-list compact disease-prob-list">
                         {% for disease in group_item.top_3 %}
                         <li>
                             <span>{{ disease.disease }}</span>
+                            {% if disease.probability is defined %}
                             <span class="probability">{{ "%.2f"|format(disease.probability * 100) }}%</span>
+                            {% else %}
+                            <span class="probability">—</span>
+                            {% endif %}
                         </li>
                         {% endfor %}
                     </ul>
@@ -70,6 +104,44 @@
     </div>
     {% endif %}
 </div>
+
+<script>
+const commonSymptoms = [
+    "fever", "cough", "headache", "fatigue", "nausea", "vomiting",
+    "diarrhea", "abdominal pain", "chest pain", "shortness of breath",
+    "dizziness", "back pain", "sore throat", "runny nose", "muscle pain",
+    "joint pain", "skin rash", "itching of skin", "swelling", "weight loss",
+    "loss of appetite", "insomnia", "anxiety and nervousness", "depression",
+    "palpitations", "ear pain", "eye pain", "burning abdominal pain",
+    "painful urination", "neck pain"
+];
+
+function renderSymptoms() {
+    const container = document.getElementById("symptomButtons");
+    if (!container) return;
+    container.innerHTML = "";
+    commonSymptoms.forEach(symptom => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "symptom-chip";
+        button.textContent = symptom;
+        button.onclick = () => addSymptom(symptom, button);
+        container.appendChild(button);
+    });
+}
+
+function addSymptom(symptom, button) {
+    const textarea = document.getElementById("symptomsText");
+    textarea.value = `${textarea.value.trim()}  ${symptom}  `.trim() + " ";
+    button.remove();
+}
+
+function clearPage() {
+    window.location.href = "/";
+}
+
+renderSymptoms();
+</script>
 
 </body>
 </html>

@@ -10,6 +10,11 @@ import pandas as pd
 import torch
 import torch.nn as nn
 
+try:
+    from pytorch_tabnet.tab_model import TabNetClassifier
+except Exception:
+    TabNetClassifier = None
+
 
 
 # Paths
@@ -29,78 +34,57 @@ GROUP_FEATURES_PATH = GROUP_LIGHTGBM_DIR / "lightgbm_features.json"
 
 
 
-# Final best-per-group choice
+# Final best-per-group choice after repeated training and final test evaluation
 
 DISEASE_MODEL_CONFIG: Dict[str, Dict[str, Any]] = {
-    "congenital_malformations_deformations_and_chromosomal_abnormalities": {
-        "model_type": "random_forest",
-        "group_dir": "Congenital_malformations,_deformations_and_chromosomal_abnormalities",
-    },
-    "diseases_of_the_blood_and_blood_forming_organs": {
-        "model_type": "random_forest",
-        "group_dir": "Diseases_of_the_blood_and_blood-forming_organs",
-    },
-    "diseases_of_the_circulatory_system": {
-        "model_type": "random_forest",
-        "group_dir": "Diseases_of_the_circulatory_system",
-    },
-    "diseases_of_the_digestive_system": {
-        "model_type": "mlp",
-        "group_dir": "Diseases_of_the_digestive_system",
-    },
-    "diseases_of_the_ear_and_mastoid_process": {
-        "model_type": "xgboost",
-        "group_dir": "Diseases_of_the_ear_and_mastoid_process",
-    },
-    "diseases_of_the_eye_and_adnexa": {
-        "model_type": "mlp",
-        "group_dir": "Diseases_of_the_eye_and_adnexa",
-    },
-    "diseases_of_the_genitourinary_system": {
-        "model_type": "mlp",
-        "group_dir": "Diseases_of_the_genitourinary_system",
-    },
-    "diseases_of_the_musculoskeletal_system_and_connective_tissue": {
-        "model_type": "random_forest",
-        "group_dir": "Diseases_of_the_musculoskeletal_system_and_connective_tissue",
-    },
-    "diseases_of_the_nervous_system": {
-        "model_type": "random_forest",
-        "group_dir": "Diseases_of_the_nervous_system",
-    },
-    "diseases_of_the_respiratory_system": {
-        "model_type": "random_forest",
-        "group_dir": "Diseases_of_the_respiratory_system",
-    },
-    "diseases_of_the_skin_and_subcutaneous_tissue": {
-        "model_type": "mlp",
-        "group_dir": "Diseases_of_the_skin_and_subcutaneous_tissue",
-    },
-    "endocrine_nutritional_and_metabolic_diseases": {
-        "model_type": "random_forest",
-        "group_dir": "Endocrine,_nutritional_and_metabolic_diseases",
-    },
-    "infectious_and_parasitic_diseases": {
-        "model_type": "random_forest",
-        "group_dir": "Infectious_and_parasitic_diseases",
-    },
-    "injury_poisoning_and_certain_other_consequences_of_external_causes": {
-        "model_type": "random_forest",
-        "group_dir": "Injury,_poisoning_and_certain_other_consequences_of_external_causes",
-    },
-    "mental_and_behavioral_disorders": {
-        "model_type": "mlp",
-        "group_dir": "Mental_and_behavioral_disorders",
-    },
-    "neoplasms_cancers_tumors": {
-        "model_type": "mlp",
-        "group_dir": "Neoplasms_(cancers,_tumors)",
-    },
-    "pregnancy_childbirth_and_the_puerperium": {
-        "model_type": "mlp",
-        "group_dir": "Pregnancy,_childbirth_and_the_puerperium",
-    },
+    "congenital_malformations_deformations_and_chromosomal_abnormalities": {"model_type": "xgboost", "group_dir": "Congenital_malformations,_deformations_and_chromosomal_abnormalities"},
+    "diseases_of_the_blood_and_blood_forming_organs": {"model_type": "xgboost", "group_dir": "Diseases_of_the_blood_and_blood-forming_organs"},
+    "diseases_of_the_circulatory_system": {"model_type": "xgboost", "group_dir": "Diseases_of_the_circulatory_system"},
+    "diseases_of_the_digestive_system": {"model_type": "mlp", "group_dir": "Diseases_of_the_digestive_system"},
+    "diseases_of_the_ear_and_mastoid_process": {"model_type": "tabnet", "group_dir": "Diseases_of_the_ear_and_mastoid_process"},
+    "diseases_of_the_eye_and_adnexa": {"model_type": "mlp", "group_dir": "Diseases_of_the_eye_and_adnexa"},
+    "diseases_of_the_genitourinary_system": {"model_type": "mlp", "group_dir": "Diseases_of_the_genitourinary_system"},
+    "diseases_of_the_musculoskeletal_system_and_connective_tissue": {"model_type": "random_forest", "group_dir": "Diseases_of_the_musculoskeletal_system_and_connective_tissue"},
+    "diseases_of_the_nervous_system": {"model_type": "random_forest", "group_dir": "Diseases_of_the_nervous_system"},
+    "diseases_of_the_respiratory_system": {"model_type": "tabnet", "group_dir": "Diseases_of_the_respiratory_system"},
+    "diseases_of_the_skin_and_subcutaneous_tissue": {"model_type": "tabnet", "group_dir": "Diseases_of_the_skin_and_subcutaneous_tissue"},
+    "endocrine_nutritional_and_metabolic_diseases": {"model_type": "random_forest", "group_dir": "Endocrine,_nutritional_and_metabolic_diseases"},
+    "infectious_and_parasitic_diseases": {"model_type": "random_forest", "group_dir": "Infectious_and_parasitic_diseases"},
+    "injury_poisoning_and_certain_other_consequences_of_external_causes": {"model_type": "random_forest", "group_dir": "Injury,_poisoning_and_certain_other_consequences_of_external_causes"},
+    "mental_and_behavioral_disorders": {"model_type": "tabnet", "group_dir": "Mental_and_behavioral_disorders"},
+    "neoplasms_cancers_tumors": {"model_type": "mlp", "group_dir": "Neoplasms_(cancers,_tumors)"},
+    "pregnancy_childbirth_and_the_puerperium": {"model_type": "mlp", "group_dir": "Pregnancy,_childbirth_and_the_puerperium"},
 }
+
+DISEASE_MODEL_METRICS: Dict[str, Dict[str, Any]] = {
+    "congenital_malformations_deformations_and_chromosomal_abnormalities": {"model": "xgboost", "mode": "classweight", "accuracy": 1.0000, "precision_macro": 1.0000, "recall_macro": 1.0000, "f1_macro": 1.0000},
+    "diseases_of_the_blood_and_blood_forming_organs": {"model": "xgboost", "mode": "classweight", "accuracy": 0.9948, "precision_macro": 0.9909, "recall_macro": 0.9986, "f1_macro": 0.9945},
+    "diseases_of_the_circulatory_system": {"model": "xgboost", "mode": "no_classweight", "accuracy": 0.9035, "precision_macro": 0.9052, "recall_macro": 0.9015, "f1_macro": 0.9020},
+    "diseases_of_the_digestive_system": {"model": "mlp", "mode": "no_classweight", "accuracy": 0.9029, "precision_macro": 0.9160, "recall_macro": 0.9038, "f1_macro": 0.9057},
+    "diseases_of_the_ear_and_mastoid_process": {"model": "tabnet", "mode": "classweight", "accuracy": 0.8873, "precision_macro": 0.8683, "recall_macro": 0.8751, "f1_macro": 0.8645},
+    "diseases_of_the_eye_and_adnexa": {"model": "mlp", "mode": "classweight", "accuracy": 0.7715, "precision_macro": 0.7515, "recall_macro": 0.8243, "f1_macro": 0.7517},
+    "diseases_of_the_genitourinary_system": {"model": "mlp", "mode": "no_classweight", "accuracy": 0.8937, "precision_macro": 0.9265, "recall_macro": 0.9072, "f1_macro": 0.9119},
+    "diseases_of_the_musculoskeletal_system_and_connective_tissue": {"model": "random_forest", "mode": "no_classweight", "accuracy": 0.9041, "precision_macro": 0.9306, "recall_macro": 0.9254, "f1_macro": 0.9264},
+    "diseases_of_the_nervous_system": {"model": "random_forest", "mode": "no_classweight", "accuracy": 0.9527, "precision_macro": 0.9217, "recall_macro": 0.9324, "f1_macro": 0.9251},
+    "diseases_of_the_respiratory_system": {"model": "tabnet", "mode": "no_classweight", "accuracy": 0.8650, "precision_macro": 0.8796, "recall_macro": 0.9058, "f1_macro": 0.8878},
+    "diseases_of_the_skin_and_subcutaneous_tissue": {"model": "tabnet", "mode": "no_classweight", "accuracy": 0.7919, "precision_macro": 0.8437, "recall_macro": 0.8671, "f1_macro": 0.8512},
+    "endocrine_nutritional_and_metabolic_diseases": {"model": "random_forest", "mode": "no_classweight", "accuracy": 0.9831, "precision_macro": 0.9853, "recall_macro": 0.9793, "f1_macro": 0.9801},
+    "infectious_and_parasitic_diseases": {"model": "random_forest", "mode": "classweight", "accuracy": 0.9550, "precision_macro": 0.9746, "recall_macro": 0.9755, "f1_macro": 0.9745},
+    "injury_poisoning_and_certain_other_consequences_of_external_causes": {"model": "random_forest", "mode": "classweight", "accuracy": 0.9749, "precision_macro": 0.9219, "recall_macro": 0.9255, "f1_macro": 0.9222},
+    "mental_and_behavioral_disorders": {"model": "tabnet", "mode": "no_classweight", "accuracy": 0.8257, "precision_macro": 0.8418, "recall_macro": 0.8676, "f1_macro": 0.8463},
+    "neoplasms_cancers_tumors": {"model": "mlp", "mode": "classweight", "accuracy": 0.9537, "precision_macro": 0.9449, "recall_macro": 0.9579, "f1_macro": 0.9477},
+    "pregnancy_childbirth_and_the_puerperium": {"model": "mlp", "mode": "classweight", "accuracy": 0.9138, "precision_macro": 0.8810, "recall_macro": 0.9429, "f1_macro": 0.8870},
+}
+
+GROUP_MODEL_METRICS: Dict[str, Any] = {
+    "model": "lightgbm",
+    "mode": "no_classweight",
+    "accuracy": 0.9521,
+    "precision_macro": 0.9521,
+    "recall_macro": 0.9412,
+    "f1_macro": 0.9463,
+}
+
 
 
 
@@ -210,25 +194,13 @@ for group_key, cfg in DISEASE_MODEL_CONFIG.items():
     model_dir = DISEASE_MODELS_ROOT / model_type / group_dir
     _require_file(model_dir, f"Disease model directory for {group_key}")
 
-    if model_type == "random_forest":
-        model_path = _require_file(model_dir / "random_forest_model.pkl", f"RF model for {group_key}")
-        encoder_path = _require_file(model_dir / "random_forest_label_encoder.pkl", f"RF encoder for {group_key}")
-        features_path = _require_file(model_dir / "random_forest_features.json", f"RF features for {group_key}")
+    if model_type in {"random_forest", "xgboost", "lightgbm"}:
+        model_path = _require_file(model_dir / f"{model_type}_model.pkl", f"{model_type} model for {group_key}")
+        encoder_path = _require_file(model_dir / f"{model_type}_label_encoder.pkl", f"{model_type} encoder for {group_key}")
+        features_path = _require_file(model_dir / f"{model_type}_features.json", f"{model_type} features for {group_key}")
 
         FINAL_DISEASE_MODELS[group_key] = {
-            "model_type": "random_forest",
-            "model": joblib.load(model_path),
-            "label_encoder": joblib.load(encoder_path),
-            "features": _load_json_list(features_path),
-        }
-
-    elif model_type == "xgboost":
-        model_path = _require_file(model_dir / "xgboost_model.pkl", f"XGBoost model for {group_key}")
-        encoder_path = _require_file(model_dir / "xgboost_label_encoder.pkl", f"XGBoost encoder for {group_key}")
-        features_path = _require_file(model_dir / "xgboost_features.json", f"XGBoost features for {group_key}")
-
-        FINAL_DISEASE_MODELS[group_key] = {
-            "model_type": "xgboost",
+            "model_type": model_type,
             "model": joblib.load(model_path),
             "label_encoder": joblib.load(encoder_path),
             "features": _load_json_list(features_path),
@@ -260,8 +232,27 @@ for group_key, cfg in DISEASE_MODEL_CONFIG.items():
             "scaler": scaler,
         }
 
+    elif model_type == "tabnet":
+        if TabNetClassifier is None:
+            raise ImportError("pytorch-tabnet is not installed, but TabNet is selected for disease-level inference")
+
+        model_path = _require_file(model_dir / "tabnet_model.zip", f"TabNet model for {group_key}")
+        encoder_path = _require_file(model_dir / "tabnet_label_encoder.pkl", f"TabNet encoder for {group_key}")
+        features_path = _require_file(model_dir / "tabnet_features.json", f"TabNet features for {group_key}")
+
+        tabnet_model = TabNetClassifier()
+        tabnet_model.load_model(str(model_path))
+
+        FINAL_DISEASE_MODELS[group_key] = {
+            "model_type": "tabnet",
+            "model": tabnet_model,
+            "label_encoder": joblib.load(encoder_path),
+            "features": _load_json_list(features_path),
+        }
+
     else:
         raise ValueError(f"Unsupported model_type: {model_type}")
+
 
 print("Loaded final disease-level models:", list(FINAL_DISEASE_MODELS.keys()))
 
@@ -282,12 +273,14 @@ def _predict_diseases_for_group(X_full: pd.DataFrame, group_label: str) -> Dict[
 
     X_disease = X_full.reindex(columns=disease_features, fill_value=0)
 
-    if model_type in {"random_forest", "xgboost"}:
+    if model_type in {"random_forest", "xgboost", "lightgbm"}:
         disease_probs = disease_model.predict_proba(X_disease)[0]
     elif model_type == "mlp":
         scaler = entry["scaler"]
         X_scaled = scaler.transform(X_disease).astype(np.float32)
         disease_probs = _predict_proba_mlp(disease_model, X_scaled)[0]
+    elif model_type == "tabnet":
+        disease_probs = disease_model.predict_proba(X_disease.values.astype(np.float32))[0]
     else:
         raise ValueError(f"Unsupported model_type during inference: {model_type}")
 
@@ -297,6 +290,9 @@ def _predict_diseases_for_group(X_full: pd.DataFrame, group_label: str) -> Dict[
 
     return {
         "group": group_label,
+        "disease_model": DISEASE_MODEL_METRICS.get(group_key, {}).get("model"),
+        "disease_model_mode": DISEASE_MODEL_METRICS.get(group_key, {}).get("mode"),
+        "disease_model_metrics": DISEASE_MODEL_METRICS.get(group_key, {}),
         "top_3": [
             {
                 "disease": diseases[i],
@@ -343,6 +339,9 @@ def hierarchical_predict(binary_vector: List[int]) -> Dict:
         top_groups.append({
             "group": group_label,
             "probability": group_probability,
+            "disease_model": diseases_result.get("disease_model"),
+            "disease_model_mode": diseases_result.get("disease_model_mode"),
+            "disease_model_metrics": diseases_result.get("disease_model_metrics"),
             "top_3": diseases_result["top_3"],
         })
 
@@ -351,6 +350,10 @@ def hierarchical_predict(binary_vector: List[int]) -> Dict:
     return {
         "group": best_group["group"],
         "group_probability": best_group["probability"],
+        "group_model": GROUP_MODEL_METRICS["model"],
+        "group_model_mode": GROUP_MODEL_METRICS["mode"],
+        "group_model_metrics": GROUP_MODEL_METRICS,
         "top_3": best_group["top_3"],
         "top_groups": top_groups,
+        "disclaimer": "Результат є допоміжним прогнозом моделі та не є клінічним діагнозом. Для встановлення діагнозу необхідна консультація лікаря.",
     }
